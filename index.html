@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>StreamFlix — Vanilla</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="nav">
+    <div class="container nav__inner">
+      <div class="brand">
+        <span class="brand__accent">Stream</span>Flix
+      </div>
+
+      <nav class="nav__links" aria-label="Primary">
+        <button class="link is-active" data-route="home">Home</button>
+        <button class="link" data-route="tv">TV Shows</button>
+        <button class="link" data-route="movies">Movies</button>
+        <button class="link" data-route="mylist">My List</button>
+        <button class="link" data-route="admin">Admin</button>
+      </nav>
+
+      <form id="searchForm" class="search" role="search" aria-label="Site search">
+        <input id="searchInput" class="search__input" placeholder="Search" aria-label="Search titles" />
+        <button class="btn btn--ghost" type="submit" aria-label="Search">Search</button>
+      </form>
+
+      <div class="nav__auth">
+        <div id="authUser" class="nav__user hidden">
+          <span id="userName"></span>
+          <button id="logoutBtn" class="btn btn--ghost">Logout</button>
+        </div>
+        <button id="openLogin" class="btn btn--primary">Sign In</button>
+      </div>
+      <button id="navToggle" class="nav__toggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main id="main" class="main">
+    <!-- Hero -->
+    <section id="hero" class="hero" aria-label="Featured">
+      <div class="hero__media">
+        <img id="heroImg" alt="" />
+        <div class="hero__gradient"></div>
+      </div>
+      <div class="container hero__content">
+        <h1 id="heroTitle" class="hero__title"></h1>
+        <p id="heroDesc" class="hero__desc"></p>
+        <div class="hero__actions">
+          <button id="heroWatch" class="btn btn--primary">Watch now</button>
+          <button id="heroMore" class="btn btn--ghost">More info</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Carousels -->
+    <section class="container stacks">
+      <div class="stack">
+        <h2 class="stack__title">Trending</h2>
+        <div class="row">
+          <button class="row__chev row__chev--left" aria-label="Scroll left">‹</button>
+          <div id="row-trending" class="row__track" role="list"></div>
+          <button class="row__chev row__chev--right" aria-label="Scroll right">›</button>
+        </div>
+      </div>
+
+      <div class="stack">
+        <h2 class="stack__title">Top Rated</h2>
+        <div class="row">
+          <button class="row__chev row__chev--left" aria-label="Scroll left">‹</button>
+          <div id="row-top" class="row__track" role="list"></div>
+          <button class="row__chev row__chev--right" aria-label="Scroll right">›</button>
+        </div>
+      </div>
+
+      <div class="stack">
+        <h2 class="stack__title">New Releases</h2>
+        <div class="row">
+          <button class="row__chev row__chev--left" aria-label="Scroll left">‹</button>
+          <div id="row-new" class="row__track" role="list"></div>
+          <button class="row__chev row__chev--right" aria-label="Scroll right">›</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- My List / Profile -->
+    <section id="profile" class="container profile hidden" aria-label="Profile">
+      <h2>My Profile</h2>
+      <div class="card">
+        <div class="card__row"><strong>Name</strong> <span id="profileName">Guest</span></div>
+        <div class="card__row"><strong>Email</strong> <span id="profileEmail">—</span></div>
+      </div>
+      <h3 class="mt">My List</h3>
+      <div id="myListGrid" class="grid"></div>
+      <h3 class="mt">Watch History</h3>
+      <div id="historyGrid" class="grid"></div>
+    </section>
+
+    <!-- Admin (optional) -->
+    <section id="admin" class="container admin hidden" aria-label="Admin dashboard">
+      <h2>Admin Dashboard</h2>
+      <form id="adminForm" class="admin__form card">
+        <div class="grid grid--2">
+          <label>Title <input name="title" required class="input" /></label>
+          <label>Type
+            <select name="type" class="input">
+              <option value="movie">Movie</option>
+              <option value="series">Series</option>
+            </select>
+          </label>
+          <label>Year <input name="year" type="number" value="2025" class="input" /></label>
+          <label>Rating (0–10) <input name="rating" type="number" step="0.1" value="8.2" class="input" /></label>
+          <label>Genres (comma) <input name="genres" placeholder="Sci-Fi, Action" class="input" /></label>
+          <label>Cast (comma) <input name="cast" placeholder="A. Reyes, M. Tanaka" class="input" /></label>
+          <label>Poster URL <input name="poster" placeholder="https://..." class="input" /></label>
+          <label>Backdrop URL <input name="backdrop" placeholder="https://..." class="input" /></label>
+          <label>Trailer / Video URL <input name="trailer" placeholder="https://..." class="input" /></label>
+          <label>Description
+            <textarea name="description" class="input" rows="3" placeholder="Short synopsis"></textarea>
+          </label>
+        </div>
+        <button class="btn btn--primary">Add title</button>
+      </form>
+      <div class="admin__help">Tip: Everything you add is stored locally in your browser (localStorage).</div>
+    </section>
+  </main>
+
+  <!-- Detail Modal -->
+  <dialog id="detailModal" class="modal">
+    <div class="modal__content">
+      <button class="modal__close" data-close aria-label="Close">✕</button>
+      <div class="detail">
+        <div class="detail__media">
+          <img id="detailPoster" alt="">
+        </div>
+        <div class="detail__body">
+          <h3 id="detailTitle"></h3>
+          <p id="detailMeta" class="detail__meta"></p>
+          <p id="detailDesc" class="detail__desc"></p>
+          <p id="detailCast" class="detail__cast"></p>
+          <div class="detail__actions">
+            <button id="detailWatch" class="btn btn--primary">Watch now</button>
+            <button id="detailAdd" class="btn btn--ghost">+ My List</button>
+          </div>
+          <div id="episodesWrap" class="episodes hidden">
+            <h4>Episodes</h4>
+            <div id="episodesList" class="episodes__list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Player Modal -->
+  <dialog id="playerModal" class="modal modal--wide">
+    <div class="modal__content">
+      <button class="modal__close" data-close aria-label="Close">✕</button>
+      <div class="player">
+        <video id="video" class="player__video"></video>
+        <div class="player__controls" role="group" aria-label="Player controls">
+          <button id="btnPlay" class="btn btn--ghost" aria-label="Play/Pause">Play</button>
+          <label class="player__vol" aria-label="Volume">
+            Vol <input id="vol" type="range" min="0" max="1" step="0.05" value="1" />
+          </label>
+          <button id="btnSub" class="btn btn--ghost">Subtitles</button>
+          <button id="btnFs" class="btn btn--ghost">Fullscreen</button>
+        </div>
+        <div id="playerTitle" class="player__title"></div>
+        <div id="episodeChooser" class="episodes episodes--row hidden"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Auth Modal -->
+  <dialog id="authModal" class="modal">
+    <div class="modal__content">
+      <button class="modal__close" data-close aria-label="Close">✕</button>
+      <div class="auth">
+        <div class="tabs">
+          <button class="tab is-active" data-tab="login">Login</button>
+          <button class="tab" data-tab="signup">Sign Up</button>
+        </div>
+        <form id="loginForm" class="auth__panel" data-panel="login">
+          <label>Email <input name="email" required class="input" type="email" /></label>
+          <label>Password <input name="password" required class="input" type="password" minlength="4" /></label>
+          <button class="btn btn--primary">Sign In</button>
+        </form>
+        <form id="signupForm" class="auth__panel hidden" data-panel="signup">
+          <label>Name <input name="name" required class="input" /></label>
+          <label>Email <input name="email" required class="input" type="email" /></label>
+          <label>Password <input name="password" required class="input" type="password" minlength="4" /></label>
+          <button class="btn btn--primary">Create Account</button>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <footer class="footer">
+    <div class="container">© <span id="year"></span> StreamFlix. Demo UI.</div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
